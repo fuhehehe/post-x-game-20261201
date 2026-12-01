@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fox &amp; Falling Apples — a one-prompt game</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #1a2f1a; height: 100%;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #wrap { max-width: 720px; margin: 0 auto; padding: 16px; text-align: center; color: #fff; }
+  h1 { font-size: 26px; margin: 8px 0 2px; }
+  p.sub { color: #bfe3b0; margin: 4px 0 12px; font-size: 14px; }
+  canvas { width: 100%; max-width: 640px; aspect-ratio: 8 / 5; display: block;
+    margin: 0 auto; background: #7ec850; border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.45); touch-action: none; }
+  #hud { display: flex; justify-content: space-between; max-width: 640px;
+    margin: 10px auto 0; font-size: 18px; font-weight: 700; }
+  #msg { min-height: 26px; font-size: 16px; color: #ffd75e; margin-top: 6px; }
+  button { font-size: 16px; padding: 8px 22px; border: 0; border-radius: 999px;
+    background: #ff8c42; color: #fff; font-weight: 700; cursor: pointer; margin-top: 4px; }
+  button:hover { background: #ff9d5c; }
+  footer { color: #8fb884; font-size: 12px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>🦊 Fox &amp; Falling Apples</h1>
+  <p class="sub">Built by an AI agent from ONE prompt. Catch the red apples, dodge the rotten ones!</p>
+  <canvas id="game" width="640" height="400"></canvas>
+  <div id="hud"><span id="score">Score: 0</span><span id="lives">❤️❤️❤️</span><span id="time">60s</span></div>
+  <div id="msg">Move with ← → or drag. Press Start!</div>
+  <button id="startBtn">▶ Start game</button>
+  <footer>One prompt: “Make a tiny browser game where a hungry fox catches falling
+  apples and dodges rotten ones — score points, 3 lives, it gets faster.”</footer>
+</div>
+<script src="game.js"></script>
+<script>
+  // Wire the canvas game to this page. All game logic lives in game.js.
+  (function () {
+    var canvas = document.getElementById('game');
+    var game = FoxGame.create(canvas, {
+      onHud: function (s) {
+        document.getElementById('score').textContent = 'Score: ' + s.score;
+        document.getElementById('lives').textContent = '❤️'.repeat(Math.max(0, s.lives));
+        document.getElementById('time').textContent = Math.ceil(s.timeLeft) + 's';
+        document.getElementById('msg').textContent = s.message;
+      }
+    });
+    document.getElementById('startBtn').addEventListener('click', function () {
+      game.start();
+      this.textContent = '↻ Restart';
+    });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') game.setInput(-1);
+      if (e.key === 'ArrowRight') game.setInput(1);
+      if (e.key === ' ') { e.preventDefault(); game.start(); }
+    });
+    window.addEventListener('keyup', function (e) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') game.setInput(0);
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      var r = canvas.getBoundingClientRect();
+      game.setFoxX((e.clientX - r.left) / r.width);
+    });
+    game.draw();
+  })();
+</script>
+</body>
+</html>
