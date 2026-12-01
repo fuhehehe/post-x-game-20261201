@@ -27,7 +27,7 @@
   <h1>🦊 Fox &amp; Falling Apples</h1>
   <p class="sub">Built by an AI agent from ONE prompt. Catch the red apples, dodge the rotten ones!</p>
   <canvas id="game" width="640" height="400"></canvas>
-  <div id="hud"><span id="score">Score: 0</span><span id="lives">❤️❤️❤️</span><span id="time">60s</span></div>
+  <div id="hud"><span id="score">Score: 0</span><span id="level">Level 1</span><span id="lives">❤️❤️❤️</span><span id="time">60s</span></div>
   <div id="msg">Move with ← → or drag. Press Start!</div>
   <button id="startBtn">▶ Start game</button>
   <footer>One prompt: “Make a tiny browser game where a hungry fox catches falling
@@ -41,6 +41,7 @@
     var game = FoxGame.create(canvas, {
       onHud: function (s) {
         document.getElementById('score').textContent = 'Score: ' + s.score;
+        document.getElementById('level').textContent = 'Level ' + s.level;
         document.getElementById('lives').textContent = '❤️'.repeat(Math.max(0, s.lives));
         document.getElementById('time').textContent = Math.ceil(s.timeLeft) + 's';
         document.getElementById('msg').textContent = s.message;
